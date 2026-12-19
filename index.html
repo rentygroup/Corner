@@ -156,10 +156,10 @@ tr.primo td{background:#FFF7EA}
         <div class="campo"><label for="c-mail">Email</label><input id="c-mail" type="email"></div>
         <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--grigio)"><input type="checkbox" id="c-privacy" style="width:18px;height:18px;margin:2px 0 0">Il cliente acconsente al trattamento dei dati per ricevere l'offerta (informativa privacy RentyGroup)</label>
         <div id="of-err" class="avviso" hidden></div>
-        <button class="btn oro" style="height:52px" id="btn-pdf" onclick="scaricaPdf()">1 · Scarica l'offerta in PDF</button>
-        <button class="btn verde" style="height:52px" onclick="inviaWhatsApp()">2 · Invia su WhatsApp</button>
-        <button class="btn bordo" onclick="inviaEmail()">oppure invia per email</button>
-        <p class="nota" style="margin:0">WhatsApp ed email si aprono con il testo dell'offerta già scritto: allega il PDF appena scaricato.</p>
+        <button class="btn verde" style="height:52px" id="btn-wa" onclick="inviaWhatsApp()">Invia su WhatsApp con il PDF</button>
+        <button class="btn bordo" id="btn-mail" onclick="inviaEmail()">Invia per email con il PDF</button>
+        <button class="btn bordo" id="btn-pdf" onclick="scaricaPdf()">Scarica solo il PDF</button>
+        <div id="allega" class="avviso" hidden></div>
       </div>
       <div style="flex:2 1 520px;min-width:0;display:flex;flex-direction:column;gap:8px">
         <div class="nota">Anteprima dell'offerta (formato A4)</div>
@@ -417,40 +417,62 @@ function adatta(){
 window.addEventListener('resize', adatta);
 function caricaLib(src){ return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
 let LIB = null;
+const nomeFile = () => { const pulito = t => String(t||'').trim().replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
+  return ['Offerta_RentyGroup', pulito($('c-nome').value), pulito(nomeAuto(SCELTA))].filter(Boolean).join('_') + '.pdf'; };
+async function creaPdf(){
+  LIB = LIB || Promise.all([caricaLib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'), caricaLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
+  try{ await LIB; }catch(e){ LIB = null; throw e; }
+  try{ await document.fonts.ready; }catch(e){}
+  anteprima();
+  const holder = document.createElement('div'); holder.className = 'offscreen'; holder.appendChild($('sheet').cloneNode(true)); document.body.appendChild(holder);
+  try{
+    const canvas = await html2canvas(holder.firstChild, {scale:2.2, backgroundColor:'#F4F6F9', useCORS:true, logging:false, width:794, windowWidth:794});
+    const pdf = new jspdf.jsPDF({unit:'mm', format:'a4', compress:true});
+    const ratio = canvas.height/canvas.width; let w = 210, h = 210*ratio; if(h>297){ h = 297; w = 297/ratio; }
+    pdf.setFillColor(244,246,249); pdf.rect(0,0,210,297,'F');
+    pdf.addImage(canvas.toDataURL('image/jpeg',0.92), 'JPEG', (210-w)/2, 0, w, h);
+    return pdf.output('blob');
+  } finally { holder.remove(); }
+}
+function salvaFile(blob, nome){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 10000);
+}
+async function conPdf(btn, testoAttesa, fn){
+  const v = btn.textContent; btn.disabled = true; btn.textContent = testoAttesa;
+  try{ await fn(await creaPdf()); }
+  catch(e){
+    if(e && e.name === 'AbortError'){ /* condivisione annullata dall'operatore */ }
+    else { alert('Il PDF non si è potuto creare (serve la connessione a internet). Si apre la stampa: scegli "Salva come PDF".'); window.print(); }
+  }
+  finally{ btn.disabled = false; btn.textContent = v; }
+}
 async function scaricaPdf(){
   if(!controlla(false)) return;
-  const b = $('btn-pdf'); b.disabled = true; b.textContent = 'Preparo il PDF…';
-  try{
-    LIB = LIB || Promise.all([caricaLib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'), caricaLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
-    await LIB; try{ await document.fonts.ready; }catch(e){}
-    const holder = document.createElement('div'); holder.className = 'offscreen'; holder.appendChild($('sheet').cloneNode(true)); document.body.appendChild(holder);
-    try{
-      const canvas = await html2canvas(holder.firstChild, {scale:2.2, backgroundColor:'#F4F6F9', useCORS:true, logging:false, width:794, windowWidth:794});
-      const pdf = new jspdf.jsPDF({unit:'mm', format:'a4', compress:true});
-      const ratio = canvas.height/canvas.width; let w = 210, h = 210*ratio; if(h>297){ h = 297; w = 297/ratio; }
-      pdf.setFillColor(244,246,249); pdf.rect(0,0,210,297,'F');
-      pdf.addImage(canvas.toDataURL('image/jpeg',0.92), 'JPEG', (210-w)/2, 0, w, h);
-      const pulito = t => String(t||'').trim().replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
-      pdf.save(['Offerta_RentyGroup', pulito($('c-nome').value), pulito(nomeAuto(SCELTA))].filter(Boolean).join('_') + '.pdf');
-    } finally { holder.remove(); }
-  }catch(e){
-    LIB = null;
-    alert('Il PDF non si è potuto creare (serve la connessione a internet). Si apre la stampa: scegli "Salva come PDF".');
-    window.print();
+  await conPdf($('btn-pdf'), 'Preparo il PDF…', async blob => salvaFile(blob, nomeFile()));
+}
+async function condividi(blob, testo){
+  // tablet e telefoni (e Windows con Chrome/Edge): il PDF va direttamente in WhatsApp/email come allegato
+  const file = new File([blob], nomeFile(), {type:'application/pdf'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    await navigator.share({files:[file], text: testo, title: 'Proposta di noleggio RentyGroup'});
+    return true;
   }
-  b.disabled = false; b.textContent = "1 · Scarica l'offerta in PDF";
+  return false;
 }
 function testoOfferta(){
   const r = SCELTA, nome = $('c-nome').value.trim();
   const iva = IVA() ? 'IVA inclusa' : 'IVA esclusa';
-  return `Gentile ${nome || 'cliente'}, ecco la proposta RentyGroup (tramite ${DATI.concessionaria}):\n\n`+
-    `🚗 *${nomeAuto(r)} ${pulisciVersione(r.versione,r.modello)}*\n`+
-    `💶 Canone mensile: *${eurE(val(r))}* ${iva}\n`+
-    `📅 Durata ${r.mesi} mesi · ${kmTxt(r.km*r.mesi/12)} km totali\n`+
+  return `Gentile ${nome || 'cliente'}, ecco la Sua proposta commerciale relativa al noleggio a lungo termine (tramite ${DATI.concessionaria}):\n\n`+
+    `*${nomeAuto(r)} ${pulisciVersione(r.versione,r.modello)}*\n`+
+    `Canone mensile: *${eurE(val(r))}* ${iva}\n`+
+    `Durata ${r.mesi} mesi - ${kmTxt(r.km*r.mesi/12)} km totali\n`+
     `${r.anticipo ? 'Anticipo '+eurE(IVA()? r.anticipo*1.22 : r.anticipo) : 'Anticipo zero'}\n`+
-    `🏢 Società di noleggio: ${r.noleggiatore||'Leasys'}\n${consegna(r)==='Pronta'?'Pronta consegna':'Consegna: '+consegna(r)}\n\n`+
-    `Servizi inclusi:\n${SERVIZI.map(([n])=>'✅ '+n).join('\n')}\n\n`+
-    `In allegato l'offerta in PDF. Offerta valida ${VALIDITA} giorni, salvo disponibilità del veicolo.\nRentyGroup · 352 011 4073 · info@rentygroup.it`;
+    `Società di noleggio: ${r.noleggiatore||'Leasys'}\n${consegna(r)==='Pronta'?'Pronta consegna':'Consegna: '+consegna(r)}\n\n`+
+    `Servizi inclusi:\n${SERVIZI.map(([n])=>'- '+n).join('\n')}\n\n`+
+    `In allegato la proposta in PDF. Offerta valida ${VALIDITA} giorni, salvo disponibilità del veicolo.\n\n`+
+    `${consegna(r)==='Pronta' ? '*Le auto in pronta consegna a queste condizioni sono poche e vanno via in fretta:*' : '*Queste condizioni sono legate alla disponibilità del veicolo e possono cambiare:*'} contatti il Suo consulente commerciale presso ${DATI.concessionaria} per bloccare il veicolo o per costruire insieme la soluzione più adatta a Lei. Siamo a Sua disposizione anche per una prova o un preventivo su un altro modello.\n\n`+
+    `RentyGroup - 352 011 4073 - info@rentygroup.it`;
 }
 function controlla(serveTel){
   const e = [];
@@ -460,16 +482,30 @@ function controlla(serveTel){
   $('of-err').hidden = !e.length; $('of-err').textContent = e.length ? 'Manca ' + e.join(', ') + '.' : '';
   return !e.length;
 }
-function inviaWhatsApp(){
+function istruzioni(t){ $('allega').hidden = !t; $('allega').innerHTML = t || ''; }
+async function inviaWhatsApp(){
   if(!controlla(true)) return;
-  let t = $('c-tel').value.replace(/\D/g,''); if(t.length===10 && t.startsWith('3')) t = '39'+t;
-  window.open('https://wa.me/'+t+'?text='+encodeURIComponent(testoOfferta()), '_blank');
-  VISTA = 'ok'; disegna();
+  istruzioni('');
+  await conPdf($('btn-wa'), 'Preparo il PDF…', async blob => {
+    const testo = testoOfferta();
+    if(await condividi(blob, testo)){ VISTA = 'ok'; disegna(); return; }
+    // computer senza condivisione: il PDF si scarica e si apre la chat con il testo già scritto
+    salvaFile(blob, nomeFile());
+    let t = $('c-tel').value.replace(/\D/g,''); if(t.length===10 && t.startsWith('3')) t = '39'+t;
+    window.open('https://wa.me/'+t+'?text='+encodeURIComponent(testo), '_blank');
+    istruzioni(`<b>Ultimo passo:</b> il PDF <b>${esc(nomeFile())}</b> è stato scaricato (cartella Download). Nella chat WhatsApp che si è aperta <b>trascina il PDF</b> (o usa la graffetta → Documento) e poi invia.<br><button class="btn" style="margin-top:8px" onclick="VISTA='ok';istruzioni('');disegna()">Fatto, ho inviato</button>`);
+  });
 }
-function inviaEmail(){
+async function inviaEmail(){
   if(!controlla(false)) return;
-  location.href = 'mailto:'+encodeURIComponent($('c-mail').value.trim())+'?subject='+encodeURIComponent('Proposta noleggio '+nomeAuto(SCELTA)+' – RentyGroup')+'&body='+encodeURIComponent(testoOfferta());
-  VISTA = 'ok'; disegna();
+  istruzioni('');
+  await conPdf($('btn-mail'), 'Preparo il PDF…', async blob => {
+    const testo = testoOfferta();
+    if(await condividi(blob, testo)){ VISTA = 'ok'; disegna(); return; }
+    salvaFile(blob, nomeFile());
+    location.href = 'mailto:'+encodeURIComponent($('c-mail').value.trim())+'?subject='+encodeURIComponent('Proposta di noleggio a lungo termine '+nomeAuto(SCELTA)+' – RentyGroup')+'&body='+encodeURIComponent(testo);
+    istruzioni(`<b>Ultimo passo:</b> il PDF <b>${esc(nomeFile())}</b> è stato scaricato (cartella Download). <b>Allegalo all'email</b> che si è aperta e poi invia.<br><button class="btn" style="margin-top:8px" onclick="VISTA='ok';istruzioni('');disegna()">Fatto, ho inviato</button>`);
+  });
 }
 function segnala(){
   const r = SCELTA;
