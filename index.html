@@ -107,6 +107,7 @@ tr.primo td{background:#FFF7EA}
     <button onclick="esci()" title="Esci e dimentica il codice su questo dispositivo" style="font-weight:500;color:#C9D1E3">Esci</button>
   </div>
 </header>
+<div id="banner" class="noprint" hidden style="background:#FBEFD9;color:#14213D;padding:12px 32px;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:600"><span id="banner-txt"></span><button class="btn" id="banner-btn" hidden onclick="aggiornaOra()" style="height:38px">Aggiorna i canoni</button></div>
 <main>
   <section id="v-login" style="max-width:440px;margin:60px auto">
     <form class="dati" style="max-width:none" onsubmit="accedi(event)">
@@ -236,7 +237,7 @@ async function accedi(ev, salvato){
     DATI = await decifra(codice);
   }catch(e){
     DATI = null; $('btn-accedi').disabled = false; $('btn-accedi').textContent = 'Entra';
-    $('login-err').hidden = false; $('login-err').textContent = 'Non riesco a scaricare i canoni: controlla la connessione a internet e riprova.';
+    $('login-err').hidden = false; $('login-err').textContent = 'Sistema in aggiornamento oppure connessione assente: riprova tra un minuto.';
     return;
   }
   $('btn-accedi').disabled = false; $('btn-accedi').textContent = 'Entra';
@@ -247,8 +248,42 @@ async function accedi(ev, salvato){
   }
   try{ if($('ricorda').checked || salvato) localStorage.setItem('corner-codice', codice.trim().toUpperCase()); }catch(e){}
   $('v-login').hidden = true; $('toggle').hidden = false;
+  CODICE = codice;
   init();
+  if(ONLINE && !TIMER) TIMER = setInterval(controllaAggiornamenti, 3*60*1000);
 }
+let CODICE = null, TIMER = null, NUOVI = null;
+function banner(t, conBottone){ $('banner').hidden = !t; $('banner-txt').textContent = t || ''; $('banner-btn').hidden = !conBottone; }
+async function controllaAggiornamenti(){
+  if(!CODICE) return;
+  let nuovo;
+  try{ const r = await fetch('dati.json?t=' + Date.now(), {cache:'no-store'}); if(!r.ok) throw 0; nuovo = await r.json(); }
+  catch(e){ return; }   // rete o sito in aggiornamento: si continua con i canoni gia' caricati e si riprova piu' tardi
+  if(!nuovo || nuovo.mac === CIFRATI.mac) return;
+  NUOVI = nuovo;
+  if(VISTA === 'of' || VISTA === 'ok') banner('Sono arrivati canoni aggiornati: finisci questa offerta, poi premi', true);
+  else await aggiornaOra();
+}
+async function aggiornaOra(){
+  if(!NUOVI) return;
+  const vecchi = CIFRATI; CIFRATI = NUOVI; NUOVI = null;
+  banner('Sistema in aggiornamento: carico i canoni nuovi…', false);
+  let d = null; try{ d = await decifra(CODICE); }catch(e){}
+  if(!d){
+    CIFRATI = vecchi;
+    banner("Il tuo codice non è più attivo: contatta RentyGroup (352 011 4073). Le offerte già fatte restano valide.", false);
+    return;
+  }
+  DATI = d;
+  const sel = ['mesi','km','ant'].map(i=>$(i).value);
+  init();
+  ['mesi','km','ant'].forEach((i,n)=>{ if([...$(i).options].some(o=>o.value===sel[n])) $(i).value = sel[n]; });
+  disegna();
+  if(VISTA === 'of' || VISTA === 'ok'){ VISTA = DA; disegna(); }
+  banner('Canoni aggiornati al ' + DATI.aggiornato, false);
+  setTimeout(()=>{ if($('banner-txt').textContent.startsWith('Canoni aggiornati')) banner(''); }, 8000);
+}
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) controllaAggiornamenti(); });
 function esci(){ try{ localStorage.removeItem('corner-codice'); }catch(e){} location.reload(); }
 function init(){
   $('h-dealer').textContent = '· ' + DATI.concessionaria;
