@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corner Noleggio – RentyGroup</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--blu:#14213D;--blu2:#22304F;--oro:#E8A33D;--fondo:#F4F2EE;--grigio:#5A6478;--verde:#1E7A46;--linea:#ECE7DF}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fondo);color:var(--blu);font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;font-size:15px}
+header{background:var(--blu);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 32px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px}.logo b{width:36px;height:36px;border-radius:8px;background:var(--oro);color:var(--blu);display:flex;align-items:center;justify-content:center}
+.logo strong{font-size:20px}.logo span{color:#C9D1E3;font-size:14px}
+.toggle{display:flex;background:var(--blu2);border-radius:10px;padding:4px;gap:4px}
+.toggle button{height:42px;padding:0 18px;border:0;border-radius:8px;font:inherit;font-weight:600;background:transparent;color:#fff;cursor:pointer}
+.toggle button[aria-pressed=true]{background:var(--oro);color:var(--blu)}
+main{max-width:1280px;margin:0 auto;padding:22px 32px 40px}
+.filtri{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.campo{display:flex;flex-direction:column;gap:6px}.campo label{font-size:13px;color:var(--grigio)}
+input,select{height:48px;border:1px solid #C9C2B6;border-radius:10px;padding:0 14px;font:inherit;font-size:16px;color:var(--blu);background:#fff}
+#q{border:2px solid var(--blu);font-size:17px}
+.titolo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 10px}
+h1{margin:0;font-size:24px}.nota{font-size:13px;color:var(--grigio)}
+.tab{background:#fff;border-radius:14px;overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{background:#EEF1F7;text-align:left;font-size:13px;color:var(--grigio);font-weight:600;padding:10px 16px}
+td{padding:12px 16px;border-top:1px solid var(--linea)}
+tr.primo td{background:#FFF7EA}
+.num{text-align:right}.can{font-size:18px;font-weight:700;text-align:right;white-space:nowrap}.ok{color:var(--verde);font-weight:600}
+.btn{height:44px;padding:0 16px;border:0;border-radius:9px;background:var(--blu);color:#fff;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.oro{background:var(--oro);color:var(--blu)}.btn.verde{background:var(--verde)}.btn.bordo{background:#fff;color:var(--blu);border:1px solid var(--blu)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{height:42px;padding:0 15px;border-radius:999px;border:1px solid #C9C2B6;background:#fff;font:inherit;color:var(--blu);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--blu);color:#fff;border-color:var(--blu)}
+.griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:16px}
+.card{background:#fff;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.card .nome{font-size:18px;font-weight:700}.card .ver{font-size:13px;color:var(--grigio);min-height:34px}
+.card .prezzo{font-size:30px;font-weight:700;margin-top:6px}.card .prezzo small{font-size:13px;font-weight:500;color:var(--grigio)}
+.etich{font-size:12px;padding:3px 8px;border-radius:999px;background:#EEF1F7;align-self:flex-start}
+.offerta{display:flex;gap:26px;flex-wrap:wrap;margin-top:16px}
+.dati{flex:1 1 340px;max-width:420px;background:#fff;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.anteprima{flex:2 1 520px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(20,33,61,.12)}
+.ant-testa{background:var(--blu);color:#fff;padding:20px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ant-corpo{padding:26px 28px;display:flex;flex-direction:column;gap:14px}
+.box4{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}.box4 div{background:var(--fondo);border-radius:10px;padding:12px}
+.box4 span{display:block;font-size:12px;color:var(--grigio)}
+.vuoto{background:#fff;border-radius:14px;padding:30px;text-align:center;color:var(--grigio)}
+.avviso{background:#FBEFD9;border-radius:12px;padding:14px 16px;font-size:14px}
+/* ===== Foglio quotazione (sempre chiaro: è il documento stampato) ===== */
+.sheet{width:794px;min-height:1123px;padding:36px 40px 26px;background:#F4F6F9;color:#18202B;font-family:'Manrope',system-ui,sans-serif;font-size:11px;display:flex;flex-direction:column;gap:14px;line-height:1.35}
+.sheet *{box-sizing:border-box}
+.s-head{display:flex;align-items:center;justify-content:space-between}
+.s-head img{height:62px;width:auto;display:block}
+.s-meta{text-align:right;display:flex;flex-direction:column;gap:2px}
+.s-meta b{font-size:13px}
+.s-meta span{color:#4E5A69}
+.s-card{background:#FFFFFF;border-radius:14px;padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.s-card .greet{font-weight:700;font-size:14px}
+.s-card .intro{line-height:1.55;color:#3A4553}
+.s-eyebrow{font-size:10px;font-weight:700;letter-spacing:1.5px;color:#4F6670;text-transform:uppercase}
+.s-grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+.s-car{font-weight:800;font-size:26px;letter-spacing:-.5px;line-height:1.1}
+.s-ver{font-size:13px;color:#4E5A69}
+.s-specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;border-top:1px solid #DCE2EA;padding-top:12px;margin-top:4px}
+.s-spec{display:flex;flex-direction:column}
+.s-spec small{color:#4E5A69;font-size:10px}
+.s-spec b{font-weight:600}
+.s-price{background:#1E2A30;color:#FFFFFF;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.s-price .lbl{font-size:10px;font-weight:700;letter-spacing:1.5px;color:#B9C6D6}
+.s-price .big{font-weight:800;font-size:44px;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums}
+.s-badge{align-self:flex-start;background:#BCCF16;color:#1E2A30;border-radius:20px;padding:4px 10px;font-weight:700}
+.s-split{border-top:1px solid #3A4553;padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.s-split div{display:flex;justify-content:space-between}
+.s-split span{color:#B9C6D6}
+.s-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:auto}
+.s-tile{background:#2C3B42;border-radius:8px;padding:8px;display:flex;flex-direction:column}
+.s-tile small{color:#B9C6D6;font-size:10px}
+.s-tile b{font-size:14px;font-variant-numeric:tabular-nums}
+.s-svcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.s-svc{border:1px solid #DCE2EA;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.s-svc b{color:#2F6B1C}
+.s-svc small{color:#4E5A69;font-size:10px}
+.s-svc.no{border-style:dashed;color:#5F6B78}
+.s-svc.no b{color:#5F6B78}
+.s-note{font-size:9.5px;color:#4E5A69}
+.s-pills{display:flex;flex-wrap:wrap;gap:6px}
+.s-pills span{background:#EEF2F7;border-radius:20px;padding:4px 10px}
+.s-cta{background:#4F6670;color:#FFFFFF;border-radius:14px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.s-cta .t{font-weight:800;font-size:15px}
+.s-cta .c{text-align:right;display:flex;flex-direction:column;gap:2px;font-weight:600}
+.s-foot{margin-top:auto;text-align:center;color:#4E5A69;font-size:9px}
+
+.stage{position:relative;width:100%;overflow:hidden;border-radius:6px;box-shadow:0 8px 30px rgba(20,30,35,.18)}
+.stage .scaler{transform-origin:top left;position:absolute;left:0;top:0}
+.offscreen{position:absolute;left:-10000px;top:0}
+@media (max-width:900px){.col-alim{display:none}table{min-width:0}td,th{padding:10px 10px}header{padding:12px 16px}main{padding:16px}}
+@media print{header,.dati,.noprint{display:none!important}main{padding:0;max-width:none}body{background:#fff}.stage{box-shadow:none;height:auto!important;overflow:visible}.stage .scaler{position:static;transform:none!important}@page{size:A4;margin:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><b>R</b><strong>Corner Noleggio</strong><span id="h-dealer"></span></div>
+  <div class="toggle noprint" role="group" aria-label="Vista" id="toggle" hidden>
+    <button id="t-op" aria-pressed="true" onclick="vista('op')">Operatore</button>
+    <button id="t-ve" aria-pressed="false" onclick="vista('ve')">Vetrina cliente</button>
+    <button onclick="esci()" title="Esci e dimentica il codice su questo dispositivo" style="font-weight:500;color:#C9D1E3">Esci</button>
+  </div>
+</header>
+<main>
+  <section id="v-login" style="max-width:440px;margin:60px auto">
+    <form class="dati" style="max-width:none" onsubmit="accedi(event)">
+      <h1>Accesso Corner Noleggio</h1>
+      <p class="nota" style="margin:0">Inserisci il codice d'accesso che ti ha dato RentyGroup.</p>
+      <div class="campo"><label for="codice">Codice d'accesso</label><input id="codice" autocomplete="off" autocapitalize="characters" placeholder="es. ABCD-1234" style="font-size:20px;letter-spacing:2px"></div>
+      <label style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--grigio)"><input type="checkbox" id="ricorda" style="width:18px;height:18px;margin:0" checked>Ricorda su questo dispositivo</label>
+      <div id="login-err" class="avviso" hidden></div>
+      <button class="btn" style="height:50px" id="btn-accedi">Entra</button>
+    </form>
+  </section>
+  <div class="filtri noprint" id="filtri" hidden>
+    <div class="campo" style="flex:1 1 320px" id="c-q"><label for="q">Cosa chiede il cliente (modello, alimentazione, budget)</label>
+      <input id="q" type="search" placeholder="es. ibrida 450, junior, furgone, suv" oninput="disegna()" autocomplete="off"></div>
+    <div class="campo"><label for="cmin">Canone da (€)</label><input id="cmin" type="number" inputmode="numeric" min="0" step="10" placeholder="es. 300" oninput="disegna()" style="width:130px"></div>
+    <div class="campo"><label for="cmax">a (€)</label><input id="cmax" type="number" inputmode="numeric" min="0" step="10" placeholder="es. 450" oninput="disegna()" style="width:130px"></div>
+    <div class="campo"><label for="mesi">Durata</label><select id="mesi" onchange="disegna()"></select></div>
+    <div class="campo"><label for="km">Km all'anno</label><select id="km" onchange="disegna()"></select></div>
+    <div class="campo"><label for="ant">Anticipo</label><select id="ant" onchange="disegna()"></select></div>
+    <button class="btn bordo" id="btn-azzera" onclick="azzera()" style="height:48px" title="Toglie ricerca, fascia di canone, alimentazione e budget">Azzera filtri</button>
+  </div>
+  <div class="noprint" id="alim-riga" hidden style="margin-top:14px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+      <div><div class="nota" style="margin-bottom:6px" id="alim-lbl">Alimentazione (puoi sceglierne più di una)</div>
+      <div class="chips" id="alim" role="group" aria-labelledby="alim-lbl"></div></div>
+      <label style="display:flex;gap:10px;align-items:center;font-size:15px;font-weight:600;background:#fff;border:1px solid #C9C2B6;border-radius:10px;padding:10px 14px;cursor:pointer"><input type="checkbox" id="iva" onchange="disegna(); if(SCELTA) anteprima()" style="width:20px;height:20px;margin:0">Canoni IVA inclusa</label>
+    </div>
+  </div>
+  <section id="v-op" hidden>
+    <div class="titolo"><h1 id="op-titolo"></h1><div class="nota" id="op-nota"></div></div>
+    <div class="tab"><table><thead><tr><th>Auto</th><th class="col-alim">Alimentazione</th><th>Società</th><th class="num">Disponibili</th><th>Consegna</th><th class="num">Canone</th><th><span style="position:absolute;left:-9999px">Azione</span></th></tr></thead><tbody id="op-righe"></tbody></table></div>
+  </section>
+  <section id="v-ve" hidden>
+    <div class="titolo"><div><h1 style="font-size:28px">Scegli la tua auto a noleggio</h1><div class="nota" id="ve-nota"></div></div>
+      <div class="chips" id="chips"></div></div>
+    <div class="griglia" id="ve-griglia"></div>
+  </section>
+  <section id="v-of" hidden>
+    <button class="btn bordo noprint" onclick="indietro()">← Torna alle auto</button>
+    <div class="offerta">
+      <div class="dati">
+        <h1>Dati del cliente</h1>
+        <div class="campo"><label for="c-nome">Nome e cognome / ragione sociale</label><input id="c-nome" oninput="anteprima()"></div>
+        <div class="campo"><label for="c-tipo">Tipo di cliente</label><select id="c-tipo" onchange="$('iva').checked = this.value==='privato'; disegna(); anteprima()"><option value="azienda">Azienda / P.IVA (importi IVA esclusa)</option><option value="privato">Privato (importi IVA inclusa)</option></select></div>
+        <div class="campo"><label for="c-tel">Cellulare (WhatsApp)</label><input id="c-tel" type="tel" inputmode="tel" placeholder="es. 333 1234567"></div>
+        <div class="campo"><label for="c-mail">Email</label><input id="c-mail" type="email"></div>
+        <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--grigio)"><input type="checkbox" id="c-privacy" style="width:18px;height:18px;margin:2px 0 0">Il cliente acconsente al trattamento dei dati per ricevere l'offerta (informativa privacy RentyGroup)</label>
+        <div id="of-err" class="avviso" hidden></div>
+        <button class="btn oro" style="height:52px" id="btn-pdf" onclick="scaricaPdf()">1 · Scarica l'offerta in PDF</button>
+        <button class="btn verde" style="height:52px" onclick="inviaWhatsApp()">2 · Invia su WhatsApp</button>
+        <button class="btn bordo" onclick="inviaEmail()">oppure invia per email</button>
+        <p class="nota" style="margin:0">WhatsApp ed email si aprono con il testo dell'offerta già scritto: allega il PDF appena scaricato.</p>
+      </div>
+      <div style="flex:2 1 520px;min-width:0;display:flex;flex-direction:column;gap:8px">
+        <div class="nota">Anteprima dell'offerta (formato A4)</div>
+        <div class="stage" id="stage"><div class="scaler" id="scaler"><div class="sheet" id="sheet"></div></div></div>
+      </div>
+    </div>
+  </section>
+  <section id="v-ok" hidden>
+    <div class="vuoto" style="max-width:560px;margin:40px auto;color:var(--blu)">
+      <h1 style="font-size:28px">Offerta inviata al cliente</h1>
+      <p class="nota" style="font-size:15px">Ultimo passo: segnala il contatto a RentyGroup, così confermiamo la disponibilità e seguiamo la pratica.</p>
+      <button class="btn oro" style="height:52px;margin:8px 0" onclick="segnala()">Segnala a RentyGroup su WhatsApp</button><br>
+      <button class="btn bordo" onclick="nuova()">Nuova ricerca</button>
+    </div>
+  </section>
+</main>
+<script>
+let CIFRATI = /*DATI_CORNER*/null;
+const ONLINE = CIFRATI === null;   // pagina pubblicata: i canoni arrivano sempre aggiornati da dati.json
+let DATI = null;
+const TEL_RENTY = '393520114073';
+let VISTA = 'op', DA = 'op', CHIP = 'Tutte', SCELTA = null;
+const ALIM = new Set();
+const IVA = () => $('iva') && $('iva').checked;
+const val = r => IVA() ? r.lordo : r.canone;
+const ivaTxt = () => IVA() ? 'IVA inclusa' : '+ IVA';
+const ORDINE_ALIM = ['Elettrica','Ibrida plug-in','Ibrida','Benzina','Diesel','GPL','Metano'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const euro = v => Number(v).toLocaleString('it-IT', {minimumFractionDigits:0, maximumFractionDigits:0}) + ' €';
+const euro2 = v => Number(v).toLocaleString('it-IT', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €';
+const titolo = t => String(t||'').split(' ').map(w=>w.length<=3?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join(' ');
+const pulisciModello = m => { const t = String(m||'').trim().split(/\s+/); const i = t.findIndex((w,j)=>j>0 && /^\d$/.test(w)); return (i>0 ? t.slice(0,i) : t).join(' '); };
+const pulisciVersione = (v, m) => { const norm = w => w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const mod = pulisciModello(m).split(/\s+/).map(norm), t = String(v||'').trim().split(/\s+/);
+  let n = 0; while(n < mod.length && n < t.length && norm(t[n]) === mod[n]) n++; return n && n < t.length ? t.slice(n).join(' ') : String(v||''); };
+const nomeAuto = r => titolo(r.brand) + ' ' + pulisciModello(r.modello);
+const consegna = r => r.consegna == null ? (r.disponibili > 0 ? 'Pronta' : 'In arrivo') : (r.consegna <= 0 ? 'Pronta' : r.consegna + ' sett.');
+const kmTxt = k => Number(k).toLocaleString('it-IT');
+
+const b64 = t => Uint8Array.from(atob(t), c=>c.charCodeAt(0));
+async function decifra(codice){
+  const enc = new TextEncoder(), cs = crypto.subtle;
+  const hm = raw => cs.importKey('raw', raw, {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+  const hex = buf => [...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const flusso = async (k, dati) => { const n = Math.ceil(dati.length/32), out = new Uint8Array(dati.length);
+    for(let i0=0; i0<n; i0+=2000){
+      const bl = await Promise.all(Array.from({length:Math.min(2000, n-i0)}, (_,j)=>{ const c = new Uint8Array(8); new DataView(c.buffer).setBigUint64(0, BigInt(i0+j)); return cs.sign('HMAC', k, c); }));
+      bl.forEach((b,j)=>{ const f = new Uint8Array(b), p = (i0+j)*32; for(let x=0; x<32 && p+x<dati.length; x++) out[p+x] = dati[p+x]^f[x]; });
+    } return out; };
+  const base = await cs.importKey('raw', enc.encode(codice.trim().toUpperCase()), 'PBKDF2', false, ['deriveBits']);
+  for(const ch of CIFRATI.chiavi){
+    const kd = new Uint8Array(await cs.deriveBits({name:'PBKDF2', salt:b64(ch.sale), iterations:CIFRATI.giri, hash:'SHA-256'}, base, 512));
+    const w = b64(ch.w);
+    if(hex(await cs.sign('HMAC', await hm(kd.slice(32)), w)) !== ch.tag) continue;
+    const carico = await flusso(await hm(kd.slice(0,32)), w);
+    const k = carico.slice(0,32), nome = new TextDecoder().decode(carico.slice(32));
+    const kk = await hm(k);
+    const kCif = new Uint8Array(await cs.sign('HMAC', kk, enc.encode('cifra'))), kMac = new Uint8Array(await cs.sign('HMAC', kk, enc.encode('verifica')));
+    const ct = b64(CIFRATI.dati);
+    if(hex(await cs.sign('HMAC', await hm(kMac), ct)) !== CIFRATI.mac) return null;
+    const dati = JSON.parse(new TextDecoder().decode(await flusso(await hm(kCif), ct)));
+    dati.concessionaria = nome;
+    return dati;
+  }
+  return null;
+}
+async function accedi(ev, salvato){
+  if(ev) ev.preventDefault();
+  const codice = salvato || $('codice').value;
+  if(!codice.trim()) return;
+  $('btn-accedi').disabled = true; $('btn-accedi').textContent = 'Verifico…';
+  try{
+    if(ONLINE){ const r = await fetch('dati.json?t=' + Date.now(), {cache:'no-store'}); if(!r.ok) throw new Error('rete'); CIFRATI = await r.json(); }
+    DATI = await decifra(codice);
+  }catch(e){
+    DATI = null; $('btn-accedi').disabled = false; $('btn-accedi').textContent = 'Entra';
+    $('login-err').hidden = false; $('login-err').textContent = 'Non riesco a scaricare i canoni: controlla la connessione a internet e riprova.';
+    return;
+  }
+  $('btn-accedi').disabled = false; $('btn-accedi').textContent = 'Entra';
+  if(!DATI){
+    try{ localStorage.removeItem('corner-codice'); }catch(e){}
+    if(!salvato){ $('login-err').hidden = false; $('login-err').textContent = 'Codice non corretto. Controlla di averlo scritto bene o chiedilo a RentyGroup.'; }
+    return;
+  }
+  try{ if($('ricorda').checked || salvato) localStorage.setItem('corner-codice', codice.trim().toUpperCase()); }catch(e){}
+  $('v-login').hidden = true; $('toggle').hidden = false;
+  init();
+}
+function esci(){ try{ localStorage.removeItem('corner-codice'); }catch(e){} location.reload(); }
+function init(){
+  $('h-dealer').textContent = '· ' + DATI.concessionaria;
+  const opt = (el, vals, fmt, def) => { $(el).innerHTML = vals.map(v=>`<option value="${v}"${v==def?' selected':''}>${fmt(v)}</option>`).join(''); };
+  opt('mesi', DATI.durate, v=>v+' mesi', DATI.durate.includes(36)?36:DATI.durate[0]);
+  opt('km', DATI.km, v=>kmTxt(v), DATI.km.includes(15000)?15000:DATI.km[0]);
+  opt('ant', DATI.anticipi, v=>v? euro(v) : 'Zero', DATI.anticipi[0]);
+  disegna();
+}
+function fascia(){
+  let a = $('cmin').value === '' ? null : Number($('cmin').value), b = $('cmax').value === '' ? null : Number($('cmax').value);
+  if(a!=null && b!=null && a>b) [a,b] = [b,a];
+  return [a,b];
+}
+function lista(){
+  const k = `${$('mesi').value}|${$('km').value}|${$('ant').value}`;
+  const [a,b] = fascia();
+  return (DATI.canoni[k] || []).filter(r=>(a==null || val(r)>=a) && (b==null || val(r)<=b) && (!ALIM.size || ALIM.has(r.alimentazione))).sort((x,y)=>val(x)-val(y));
+}
+function filtraTesto(rs){
+  const parole = $('q').value.toLowerCase().split(/[\s,]+/).filter(Boolean);
+  let max = null; const testo = [];
+  parole.forEach(p=>{ const n = parseInt(p.replace(/[^0-9]/g,''),10); if(!isNaN(n) && n>=150 && /^\d+[€]?$|^\d+euro$/.test(p.replace(/\./g,''))) max = n; else if(!['fino','a','al','euro','€','sotto','max','mese','entro'].includes(p)) testo.push(p); });
+  const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  return rs.filter(r => (max==null || val(r)<=max) && testo.every(t => norm([r.brand,r.modello,r.versione,r.alimentazione,r.tipo||''].join(' ')).includes(norm(t))));
+}
+function azzera(){
+  $('q').value = ''; $('cmin').value = ''; $('cmax').value = ''; ALIM.clear(); CHIP = 'Tutte';
+  if(DATI){ if(DATI.durate.includes(36)) $('mesi').value = 36; if(DATI.km.includes(15000)) $('km').value = 15000; $('ant').value = DATI.anticipi[0]; }
+  disegna();
+}
+function toggleAlim(a){ ALIM.has(a) ? ALIM.delete(a) : ALIM.add(a); disegna(); }
+function vista(v){ VISTA = v; if(v==='op'||v==='ve') DA = v; disegna(); }
+function disegna(){
+  ['op','ve','of','ok'].forEach(x=>$('v-'+x).hidden = VISTA!==x);
+  $('t-op').setAttribute('aria-pressed', DA==='op'); $('t-ve').setAttribute('aria-pressed', DA==='ve');
+  $('filtri').hidden = VISTA==='of' || VISTA==='ok';
+  $('c-q').hidden = VISTA==='ve';
+  $('alim-riga').hidden = $('filtri').hidden;
+  if(!$('alim-riga').hidden){
+    const k = `${$('mesi').value}|${$('km').value}|${$('ant').value}`;
+    const tutteR = DATI.canoni[k] || [];
+    const presenti = [...new Set(tutteR.map(r=>r.alimentazione).filter(Boolean))].sort((x,y)=>(ORDINE_ALIM.indexOf(x)+99)%99-(ORDINE_ALIM.indexOf(y)+99)%99);
+    [...ALIM].forEach(a=>{ if(!presenti.includes(a)) ALIM.delete(a); });
+    const conta = a => tutteR.filter(r=>r.alimentazione===a).length;
+    $('alim').innerHTML = `<button aria-pressed="${!ALIM.size}" onclick="ALIM.clear();disegna()">Tutte</button>` +
+      presenti.map(a=>`<button aria-pressed="${ALIM.has(a)}" onclick="toggleAlim('${esc(a)}')">${esc(a)} <small style="opacity:.7">${conta(a)}</small></button>`).join('');
+  }
+  const comb = `${$('mesi').selectedOptions[0]?.text} · ${$('km').selectedOptions[0]?.text} km/anno · anticipo ${$('ant').selectedOptions[0]?.text.toLowerCase()}`;
+  if(VISTA==='op'){
+    const rs = filtraTesto(lista());
+    $('op-titolo').textContent = rs.length ? (rs.length===1 ? '1 auto trovata' : rs.length+' auto trovate, dalla più conveniente') : 'Nessuna auto con questa richiesta';
+    const [fa,fb] = fascia();
+    $('op-nota').textContent = (fa!=null||fb!=null ? `Canone ${fa!=null?'da '+euro(fa)+' ':''}${fb!=null?'a '+euro(fb)+' ':''}· ` : '') + 'Canoni al mese ' + (IVA()?'IVA inclusa':'IVA esclusa') + ' · aggiornati al ' + DATI.aggiornato;
+    $('op-righe').innerHTML = rs.length ? rs.map((r,i)=>`<tr class="${i===0?'primo':''}"><td><strong>${esc(nomeAuto(r))}</strong> <span class="nota">${esc(pulisciVersione(r.versione, r.modello))}</span></td>
+      <td class="nota col-alim">${esc(r.alimentazione||'')}</td><td><span class="etich" style="font-weight:600">${esc(r.noleggiatore||'Leasys')}</span></td><td class="num">${r.disponibili + r.in_transito}</td><td class="ok">${esc(consegna(r))}</td>
+      <td class="can">${euro2(val(r))}</td><td class="num"><button class="btn ${i===0?'oro':''}" onclick='scegli(${JSON.stringify(r.id)})'>Crea offerta</button></td></tr>`).join('')
+      : '<tr><td colspan="7" class="nota" style="padding:24px">Prova ad alzare il budget o a cambiare durata, km o anticipo.</td></tr>';
+  }
+  if(VISTA==='ve'){
+    const tutti = lista();
+    const chips = ['Tutte','Fino a 350 €','Fino a 450 €','Fino a 550 €'];
+    if(!chips.includes(CHIP)) CHIP = 'Tutte';
+    $('chips').innerHTML = chips.map(c=>`<button aria-pressed="${c===CHIP}" onclick="CHIP='${esc(c)}';disegna()">${esc(c)}</button>`).join('');
+    const ok = r => CHIP==='Tutte' || val(r) <= parseInt(CHIP.replace(/\D/g,''),10);
+    const rs = tutti.filter(ok);
+    $('ve-nota').textContent = comb + ' · servizi inclusi';
+    $('ve-griglia').innerHTML = rs.length ? rs.map(r=>`<article class="card"><span class="etich">${esc(r.alimentazione||'')}</span>
+      <div class="nome">${esc(nomeAuto(r))}</div><div class="ver">${esc(pulisciVersione(r.versione, r.modello))}</div>
+      <div class="prezzo">${euro(val(r))}<small> /mese ${ivaTxt()}</small></div><div class="ok" style="font-size:13px">${consegna(r)==='Pronta'?'Pronta consegna':'Consegna: '+esc(consegna(r))}</div>
+      <button class="btn" style="margin-top:8px" onclick='scegli(${JSON.stringify(r.id)})'>La voglio</button></article>`).join('')
+      : '<div class="vuoto">Nessuna auto con questo filtro.</div>';
+  }
+}
+function scegli(id){
+  SCELTA = lista().find(r=>r.id===id);
+  if(!SCELTA) return;
+  SCELTA = {...SCELTA, mesi:+$('mesi').value, km:+$('km').value, anticipo:+$('ant').value};
+  $('c-tipo').value = IVA() ? 'privato' : 'azienda';
+  VISTA = 'of'; $('of-err').hidden = true; disegna(); anteprima(); window.scrollTo(0,0); requestAnimationFrame(adatta);
+}
+const LOGO = "data:image/png;base64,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";
+const SERVIZI = [['RCA','Franchigia € 250'],['Copertura danni / Kasko','Franchigia € 500'],['Furto e incendio','10%'],['Soccorso stradale','24/7'],['Manutenzione ordinaria e straordinaria','']];
+const NON_INCLUSI = 'Tassa di proprietà*, Infortunio conducente, Servizio gomme, Vettura sostitutiva';
+const VALIDITA = 15;
+const eurE = n => '€ ' + Number(n).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const oggi = () => { const d = new Date(); return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(); };
+function anteprima(){
+  const r = SCELTA; if(!r) return;
+  const cliente = $('c-nome').value.trim();
+  const car = nomeAuto(r), ver = pulisciVersione(r.versione, r.modello);
+  const iva = IVA() ? 'IVA inclusa' : 'IVA esclusa';
+  const ant = r.anticipo ? 'Anticipo ' + eurE(IVA() ? r.anticipo*1.22 : r.anticipo) : 'Anticipo zero';
+  $('sheet').innerHTML = `
+    <div class="s-head"><img src="${LOGO}" alt="RentyGroup">
+      <div class="s-meta"><b>Proposta di noleggio</b><span>${oggi()} · valida ${VALIDITA} giorni</span><span>tramite ${esc(DATI.concessionaria)}</span></div></div>
+    <div class="s-card"><span class="greet">Gentile ${cliente ? esc(cliente) : '<span style="color:#9AA6B2">[Cliente]</span>'},</span>
+      <span class="intro">come da Sua richiesta Le sottoponiamo la nostra migliore proposta. RentyGroup confronta le offerte delle principali società di noleggio per trovare la soluzione più adatta alle Sue esigenze.</span></div>
+    <div class="s-grid2">
+      <div class="s-card" style="padding:18px 20px;gap:12px"><span class="s-eyebrow">Il tuo veicolo</span>
+        <div style="display:flex;flex-direction:column;gap:2px"><span class="s-car">${esc(car)}</span><span class="s-ver">${esc(ver)}</span></div>
+        <div class="s-specs">
+          <div class="s-spec"><small>Alimentazione</small><b>${esc(r.alimentazione||'—')}</b></div>
+          <div class="s-spec"><small>Società di noleggio</small><b>${esc(r.noleggiatore||'Leasys')}</b></div>
+          <div class="s-spec"><small>Consegna stimata</small><b>${consegna(r)==='Pronta'?'Pronta consegna':esc(consegna(r))}</b></div>
+          <div class="s-spec"><small>Validità offerta</small><b>${VALIDITA} giorni</b></div>
+          <div class="s-spec"><small>Colore</small><b>Da concordare</b></div>
+          <div class="s-spec"><small>Allestimento</small><b>Dotazioni di serie</b></div>
+        </div></div>
+      <div class="s-price"><span class="lbl">CANONE MENSILE ${iva.toUpperCase()}</span>
+        <span class="big">${eurE(val(r))}</span><span class="s-badge">${esc(ant)}</span>
+        <div class="s-split"><div><span>Canone IVA esclusa</span><b>${eurE(r.canone)}</b></div><div><span>Canone IVA inclusa</span><b>${eurE(r.lordo)}</b></div></div>
+        <div class="s-tiles"><div class="s-tile"><small>Durata</small><b>${r.mesi} mesi</b></div><div class="s-tile"><small>Km totali</small><b>${kmTxt(r.km*r.mesi/12)}</b></div></div></div>
+    </div>
+    <div class="s-card"><span class="s-eyebrow">Servizi inclusi</span>
+      <div class="s-svcs">${SERVIZI.map(([n,x])=>`<div class="s-svc"><b>✓ ${esc(n)}</b>${x?`<small>${esc(x)}</small>`:''}</div>`).join('')}
+        <div class="s-svc no"><b>Non inclusi</b><small>${NON_INCLUSI}</small></div></div>
+      <span class="s-note">* La tassa automobilistica è a carico del cliente dal gennaio 2020 (D.L. 124/2019). Servizi e franchigie definitivi secondo il contratto della società di noleggio.</span></div>
+    <div class="s-card"><span class="s-eyebrow">Condizioni</span>
+      <span class="s-note" style="font-size:10.5px">Proposta non vincolante, valida salvo disponibilità del veicolo e approvazione della società di noleggio. Canoni aggiornati al ${esc(DATI.aggiornato)}. Tutti gli importi ${iva}.</span></div>
+    <div class="s-cta"><div style="display:flex;flex-direction:column;gap:2px"><span class="t">Vuoi procedere?</span><span>Inviaci i documenti e blocchiamo l'offerta in 24h.</span></div>
+      <div class="c"><span>352 011 4073</span><span>info@rentygroup.it</span></div></div>
+    <div class="s-foot">RentyGroup · P.IVA IT12677610011 · REA TO-1307867 · Proposta raccolta da ${esc(DATI.concessionaria)}</div>`;
+  adatta();
+}
+function adatta(){
+  const st = $('stage'); if(!st || st.offsetParent === null) return;
+  const sc = Math.min(1, st.clientWidth/794); $('scaler').style.transform = `scale(${sc})`;
+  st.style.height = ($('sheet').offsetHeight*sc) + 'px';
+}
+window.addEventListener('resize', adatta);
+function caricaLib(src){ return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
+let LIB = null;
+async function scaricaPdf(){
+  if(!controlla(false)) return;
+  const b = $('btn-pdf'); b.disabled = true; b.textContent = 'Preparo il PDF…';
+  try{
+    LIB = LIB || Promise.all([caricaLib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'), caricaLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
+    await LIB; try{ await document.fonts.ready; }catch(e){}
+    const holder = document.createElement('div'); holder.className = 'offscreen'; holder.appendChild($('sheet').cloneNode(true)); document.body.appendChild(holder);
+    try{
+      const canvas = await html2canvas(holder.firstChild, {scale:2.2, backgroundColor:'#F4F6F9', useCORS:true, logging:false, width:794, windowWidth:794});
+      const pdf = new jspdf.jsPDF({unit:'mm', format:'a4', compress:true});
+      const ratio = canvas.height/canvas.width; let w = 210, h = 210*ratio; if(h>297){ h = 297; w = 297/ratio; }
+      pdf.setFillColor(244,246,249); pdf.rect(0,0,210,297,'F');
+      pdf.addImage(canvas.toDataURL('image/jpeg',0.92), 'JPEG', (210-w)/2, 0, w, h);
+      const pulito = t => String(t||'').trim().replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
+      pdf.save(['Offerta_RentyGroup', pulito($('c-nome').value), pulito(nomeAuto(SCELTA))].filter(Boolean).join('_') + '.pdf');
+    } finally { holder.remove(); }
+  }catch(e){
+    LIB = null;
+    alert('Il PDF non si è potuto creare (serve la connessione a internet). Si apre la stampa: scegli "Salva come PDF".');
+    window.print();
+  }
+  b.disabled = false; b.textContent = "1 · Scarica l'offerta in PDF";
+}
+function testoOfferta(){
+  const r = SCELTA, nome = $('c-nome').value.trim();
+  const iva = IVA() ? 'IVA inclusa' : 'IVA esclusa';
+  return `Gentile ${nome || 'cliente'}, ecco la proposta RentyGroup (tramite ${DATI.concessionaria}):\n\n`+
+    `🚗 *${nomeAuto(r)} ${pulisciVersione(r.versione,r.modello)}*\n`+
+    `💶 Canone mensile: *${eurE(val(r))}* ${iva}\n`+
+    `📅 Durata ${r.mesi} mesi · ${kmTxt(r.km*r.mesi/12)} km totali\n`+
+    `${r.anticipo ? 'Anticipo '+eurE(IVA()? r.anticipo*1.22 : r.anticipo) : 'Anticipo zero'}\n`+
+    `🏢 Società di noleggio: ${r.noleggiatore||'Leasys'}\n${consegna(r)==='Pronta'?'Pronta consegna':'Consegna: '+consegna(r)}\n\n`+
+    `Servizi inclusi:\n${SERVIZI.map(([n])=>'✅ '+n).join('\n')}\n\n`+
+    `In allegato l'offerta in PDF. Offerta valida ${VALIDITA} giorni, salvo disponibilità del veicolo.\nRentyGroup · 352 011 4073 · info@rentygroup.it`;
+}
+function controlla(serveTel){
+  const e = [];
+  if(!$('c-nome').value.trim()) e.push('il nome del cliente');
+  if(serveTel && $('c-tel').value.replace(/\D/g,'').length < 9) e.push('un cellulare valido');
+  if(!$('c-privacy').checked) e.push('il consenso privacy');
+  $('of-err').hidden = !e.length; $('of-err').textContent = e.length ? 'Manca ' + e.join(', ') + '.' : '';
+  return !e.length;
+}
+function inviaWhatsApp(){
+  if(!controlla(true)) return;
+  let t = $('c-tel').value.replace(/\D/g,''); if(t.length===10 && t.startsWith('3')) t = '39'+t;
+  window.open('https://wa.me/'+t+'?text='+encodeURIComponent(testoOfferta()), '_blank');
+  VISTA = 'ok'; disegna();
+}
+function inviaEmail(){
+  if(!controlla(false)) return;
+  location.href = 'mailto:'+encodeURIComponent($('c-mail').value.trim())+'?subject='+encodeURIComponent('Proposta noleggio '+nomeAuto(SCELTA)+' – RentyGroup')+'&body='+encodeURIComponent(testoOfferta());
+  VISTA = 'ok'; disegna();
+}
+function segnala(){
+  const r = SCELTA;
+  const t = `NUOVO CONTATTO CORNER – ${DATI.concessionaria}\nCliente: ${$('c-nome').value.trim()}\nCell: ${$('c-tel').value.trim()}\nEmail: ${$('c-mail').value.trim()}\n\n`+
+    `${nomeAuto(r)} ${pulisciVersione(r.versione,r.modello)}\n${r.mesi} mesi · ${kmTxt(r.km)} km/anno · anticipo ${r.anticipo?euro(r.anticipo):'zero'}\nSocietà: ${r.noleggiatore||'Leasys'}\nCanone proposto: ${euro2(r.canone)} + IVA\nRif. interno: ${r.rif}`;
+  window.open('https://wa.me/'+TEL_RENTY+'?text='+encodeURIComponent(t), '_blank');
+}
+function indietro(){ VISTA = DA; disegna(); }
+function nuova(){ ['c-nome','c-tel','c-mail'].forEach(i=>$(i).value=''); $('c-privacy').checked=false; $('q').value=''; VISTA = DA; disegna(); }
+if(!window.crypto || !crypto.subtle || (!ONLINE && !CIFRATI)){ document.querySelector('main').innerHTML = '<div class="vuoto">Questa pagina va aperta con un browser aggiornato (Chrome, Edge, Safari). Se il problema resta, chiedi una nuova pagina a RentyGroup.</div>'; }
+else { let c = null; try{ c = localStorage.getItem('corner-codice'); }catch(e){} if(c) accedi(null, c); }
+</script>
+</body>
+</html>
