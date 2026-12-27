@@ -189,7 +189,12 @@ const ALIM = new Set();
 const NOL = new Set();   // compagnie di noleggio scelte (vuoto = tutte)
 function provvEuro(r){
   // provvigione in euro alla % scelta: quella letta dal portale (o stimata sul listino), riproporzionata
-  if(!r.d1 || !r.pp) return null;
+  if(!r.d1 || !r.pp){
+    // provvigione fissa: non cambia con la % scelta
+    if(r.pf) return { euro: r.pf, stima: false, fissa: true };
+    if(r.pf_stima) return { euro: r.pf_stima, stima: true, fissa: true };
+    return null;
+  }
   const base = r.pe || r.pe_stima; if(!base) return null;
   return { euro: base / r.pp * PROVV(), stima: !r.pe };
 }
@@ -379,7 +384,7 @@ function disegna(){
     $('op-nota').textContent = (fa!=null||fb!=null ? `Canone ${fa!=null?'da '+euro(fa)+' ':''}${fb!=null?'a '+euro(fb)+' ':''}· ` : '') + 'Canoni al mese ' + (IVA()?'IVA inclusa':'IVA esclusa') + (!$('c-prov').hidden ? ' · provvigione ' + PROVV() + '%' : '') + ' · aggiornati al ' + DATI.aggiornato;
     $('op-righe').innerHTML = rs.length ? rs.map((r,i)=>`<tr class="${i===0?'primo':''}"><td><strong>${esc(nomeAuto(r))}</strong> <span class="nota">${esc(pulisciVersione(r.versione, r.modello))}</span></td>
       <td class="nota col-alim">${esc(r.alimentazione||'')}</td><td><span class="etich" style="font-weight:600">${esc(r.noleggiatore||'Leasys')}</span></td><td class="num">${r.disponibili + r.in_transito}</td><td class="ok">${esc(consegna(r))}</td>
-      <td class="can">${euro2(val(r))}${!$('c-prov').hidden && PROVV()!==5 && !r.d1 ? '<div class="nota" style="font-size:11px">provvigione fissa (promo)</div>' : ''}</td><td class="num col-provv">${(()=>{ const p = provvEuro(r); return p ? `<strong>${p.stima?'≈ ':''}${euro(p.euro)}</strong><div class="nota" style="font-size:11px">${PROVV()}%${p.stima?' stimata':''}</div>` : '<span class="nota" style="font-size:12px">fissa</span>'; })()}</td><td class="num"><button class="btn ${i===0?'oro':''}" onclick='scegli(${JSON.stringify(r.id)})'>Crea offerta</button></td></tr>`).join('')
+      <td class="can">${euro2(val(r))}</td><td class="num col-provv">${(()=>{ const p = provvEuro(r); return p ? `<strong>${p.stima?'≈ ':''}${euro(p.euro)}</strong><div class="nota" style="font-size:11px">${p.fissa ? 'fissa' : PROVV()+'%'}${p.stima?' stimata':''}</div>` : '<span class="nota" style="font-size:12px">fissa</span>'; })()}</td><td class="num"><button class="btn ${i===0?'oro':''}" onclick='scegli(${JSON.stringify(r.id)})'>Crea offerta</button></td></tr>`).join('')
       : '<tr><td colspan="8" class="nota" style="padding:24px">Prova ad alzare il budget o a cambiare durata, km o anticipo.</td></tr>';
   }
   if(VISTA==='ve'){
@@ -549,7 +554,7 @@ async function inviaEmail(){
 function segnala(){
   const r = SCELTA;
   const t = `NUOVO CONTATTO CORNER – ${DATI.concessionaria}\nCliente: ${$('c-nome').value.trim()}\nCell: ${$('c-tel').value.trim()}\nEmail: ${$('c-mail').value.trim()}\n\n`+
-    `${nomeAuto(r)} ${pulisciVersione(r.versione,r.modello)}\n${r.mesi} mesi · ${kmTxt(r.km)} km/anno · anticipo ${r.anticipo?euro(r.anticipo):'zero'}\nSocietà: ${r.noleggiatore||'Leasys'}\nCanone proposto: ${euro2(r.canone)} + IVA\nProvvigione: ${r.pv!=null ? r.pv+'% (scelta dal concessionario)' + (provvEuro(r) ? ' = ' + (provvEuro(r).stima?'circa ':'') + euro(provvEuro(r).euro) : '') : 'fissa (vettura in promozione)'}\nRif. interno: ${r.rif}`;
+    `${nomeAuto(r)} ${pulisciVersione(r.versione,r.modello)}\n${r.mesi} mesi · ${kmTxt(r.km)} km/anno · anticipo ${r.anticipo?euro(r.anticipo):'zero'}\nSocietà: ${r.noleggiatore||'Leasys'}\nCanone proposto: ${euro2(r.canone)} + IVA\nProvvigione: ${r.pv!=null ? r.pv+'% (scelta dal concessionario)' : 'fissa'}${provvEuro(r) ? ' = ' + (provvEuro(r).stima?'circa ':'') + euro(provvEuro(r).euro) : ''}\nRif. interno: ${r.rif}`;
   window.open('https://wa.me/'+TEL_RENTY+'?text='+encodeURIComponent(t), '_blank');
 }
 function indietro(){ VISTA = DA; disegna(); }
